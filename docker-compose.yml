@@ -1,0 +1,72 @@
+# PostgreSQL, the API with the dashboard, and the analytics worker.
+#
+#   docker compose up -d                   everything except the simulator
+#   docker compose --profile sim up -d     ... plus a simulated sensing node
+#
+# Settings come from .env if it exists; the database address is fixed here because
+# inside compose the database is reached as "db", not localhost. PIP_INDEX_URL, if set
+# there, makes the image build install its packages from that mirror.
+
+x-app: &app
+  build:
+    context: .
+    args:
+      PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+  image: energy-platform
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql://energy:energy@db:5432/energy
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16.4
+    environment:
+      POSTGRES_USER: energy
+      POSTGRES_PASSWORD: energy
+      POSTGRES_DB: energy
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"  # lets the evaluation commands run from the host
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U energy -d energy"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+  init-db:
+    <<: *app
+    command: ["python", "-m", "energy_platform", "init-db"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    command: ["python", "-m", "energy_platform", "serve"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "energy_platform", "worker"]
+    depends_on:
+      init-db:
+        condition: service_completed_successfully
+
+  simulator:
+    <<: *app
+    profiles: ["sim"]
+    command: ["python", "-m", "energy_platform", "simulate", "live", "--url", "http://api:8000"]
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

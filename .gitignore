@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# evaluation output (plots, csv)
+reports/
+
+# PlatformIO build output and the local firmware config with Wi-Fi credentials
+firmware/.pio/
+firmware/include/config.h

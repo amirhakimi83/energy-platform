@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پایش مصرف برق</title>
+  <link rel="stylesheet" href="vendor/uPlot.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>پایش مصرف برق</h1>
+    <select id="circuit" aria-label="مدار" hidden></select>
+    <span id="connection" class="connection">در حال اتصال…</span>
+  </header>
+
+  <main>
+    <p id="empty" class="empty" hidden>
+      هنوز هیچ حسگری داده‌ای نفرستاده است. پس از روشن‌شدن گره‌ی حسگر (یا اجرای شبیه‌ساز) این صفحه خودش به‌روز می‌شود.
+    </p>
+
+    <div id="alert" class="alert" role="alert" hidden></div>
+
+    <section class="tiles">
+      <div class="tile">
+        <span class="label">جریان لحظه‌ای</span>
+        <span class="value" id="current">–</span>
+        <span class="unit">آمپر</span>
+      </div>
+      <div class="tile">
+        <span class="label">توان تقریبی</span>
+        <span class="value" id="power">–</span>
+        <span class="unit" id="power-note">وات</span>
+      </div>
+      <div class="tile">
+        <span class="label">انرژی مصرفی امروز</span>
+        <span class="value" id="energy">–</span>
+        <span class="unit">کیلووات‌ساعت (تقریبی)</span>
+      </div>
+      <div class="tile">
+        <span class="label" id="forecast-label">پیش‌بینی ۱۲ ساعت آینده</span>
+        <span class="value" id="forecast">–</span>
+        <span class="unit" id="forecast-note">کیلووات‌ساعت</span>
+      </div>
+      <div class="tile">
+        <span class="label">وضعیت</span>
+        <span class="value" id="status">–</span>
+        <span class="unit" id="status-note"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>مصرف و پیش‌بینی</h2>
+      <p class="hint" id="series-note"></p>
+      <div id="series-chart" class="chart"></div>
+    </section>
+
+    <div class="columns">
+      <section class="card">
+        <h2>ده دقیقه‌ی اخیر</h2>
+        <p class="hint">هر نقطه یک اندازه‌گیری جریان مؤثر (RMS) است.</p>
+        <div id="live-chart" class="chart"></div>
+      </section>
+
+      <section class="card">
+        <h2>ناهنجاری‌های هفت روز اخیر</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>شروع</th><th>نوع</th><th>مدت</th><th title="بیشترین فاصله از پیش‌بینی، بر حسب انحراف معمول همان ساعت">شدت</th><th>انرژی اضافه</th></tr>
+            </thead>
+            <tbody id="anomalies"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="columns">
+      <section class="card">
+        <h2>وضعیت سامانه</h2>
+        <dl id="health" class="facts"></dl>
+      </section>
+
+      <section class="card">
+        <h2>رخداد کنترل‌شده</h2>
+        <p class="hint">
+          برای ارزیابی آشکارساز: هم‌زمان با روشن‌کردن عمدی یک بار غیرعادی (مثلاً بخاری در ساعتی که معمولاً خاموش است)
+          «شروع» و پس از خاموش‌کردنش «پایان» را بزنید.
+        </p>
+        <form id="event-form" class="event-form">
+          <input id="event-note" maxlength="200" placeholder="توضیح، مثلاً بخاری ۱۵۰۰ وات">
+          <button type="submit">شروع</button>
+        </form>
+        <ul id="events" class="events"></ul>
+      </section>
+    </div>
+  </main>
+
+  <script src="vendor/uPlot.iife.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

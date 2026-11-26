@@ -1,0 +1,18 @@
+[project]
+name = "energy-platform"
+version = "0.1.0"
+description = "Monitoring, forecasting and anomaly detection for the electricity use of a single circuit"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "db: needs a PostgreSQL database given by TEST_DATABASE_URL",
+    "slow: fits Prophet models",
+]
+# Deprecations inside third-party code (Prophet on pandas 3, Starlette's test client).
+filterwarnings = [
+    "ignore:The inplace keyword in DataFrame.drop is deprecated",
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]

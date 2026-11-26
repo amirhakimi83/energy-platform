@@ -1,0 +1,319 @@
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("vendor/Vazirmatn.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f3f4f6;
+  --card: #ffffff;
+  --text: #1f2933;
+  --muted: #6b7785;
+  --border: #e1e4e8;
+  --grid: #eceef1;
+  --actual: #2563eb;
+  --forecast: #6b7280;
+  --band: rgba(107, 114, 128, 0.15);
+  --band-edge: rgba(107, 114, 128, 0.35);
+  --anomaly: #dc2626;
+  --ok: #15803d;
+  --warn: #b45309;
+  --font: "Vazirmatn", Tahoma, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101317;
+    --card: #181c22;
+    --text: #e4e8ec;
+    --muted: #94a0ad;
+    --border: #272d35;
+    --grid: #232930;
+    --actual: #60a5fa;
+    --forecast: #a3acb7;
+    --band: rgba(163, 172, 183, 0.13);
+    --band-edge: rgba(163, 172, 183, 0.3);
+    --anomaly: #f87171;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.7 var(--font);
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 1.5rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.topbar select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.15rem 0.5rem;
+}
+
+.connection {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.connection::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.connection.ok::before { background: var(--ok); }
+.connection.stale::before { background: var(--warn); }
+.connection.down::before { background: var(--anomaly); }
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 3rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.empty {
+  margin: 0;
+  padding: 1rem;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--anomaly);
+  border-inline-start-width: 5px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--anomaly) 10%, var(--card));
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+}
+
+.tile,
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.tile {
+  display: grid;
+  padding: 0.85rem 1rem;
+}
+
+.tile .label,
+.tile .unit {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.tile .value {
+  font-size: 1.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+#status.normal { color: var(--ok); }
+#status.anomaly { color: var(--anomaly); }
+#status.learning { color: var(--warn); font-size: 1.4rem; }
+
+.card {
+  padding: 1rem 1.1rem;
+  min-width: 0;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.hint {
+  margin: 0.15rem 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* Time runs left to right on the charts, as everywhere else. */
+.chart {
+  direction: ltr;
+  width: 100%;
+}
+
+.chart .u-legend {
+  font-size: 0.8rem;
+  direction: rtl;
+}
+
+/* The two edges of the normal band are drawn as series only so the band can be
+   filled between them; they need no legend entries of their own. */
+#series-chart .u-legend .u-series:nth-child(4),
+#series-chart .u-legend .u-series:nth-child(5) {
+  display: none;
+}
+
+.table-wrap {
+  max-height: 290px;
+  overflow-y: auto;
+  margin-top: 0.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+th,
+td {
+  padding: 0.4rem 0.35rem;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  white-space: nowrap;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+td.ongoing {
+  color: var(--anomaly);
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.88rem;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.facts .bad {
+  color: var(--anomaly);
+}
+
+.event-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.event-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+button {
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--actual);
+  border-radius: 6px;
+  background: var(--actual);
+  color: #fff;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--actual);
+  padding: 0.1rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.events {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  font-size: 0.86rem;
+}
+
+.events li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.events .note {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.events button {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 860px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .columns { grid-template-columns: 1fr; }
+  main, .topbar { padding-inline: 1rem; }
+}
